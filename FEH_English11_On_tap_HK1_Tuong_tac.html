@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEH • Ôn tập học kỳ I Tiếng Anh 11</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#18283a;background:#f1f5f5;--teal:#07645c;--navy:#122b40;--line:#d9e4e7}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #cd7925;outline-offset:3px}
+header{background:var(--navy);color:white;border-bottom:5px solid #e7a65d;padding:34px 20px}.shell{width:min(1100px,100%);margin:auto}.brand{margin:0;color:#aee4dc;font-weight:750;letter-spacing:.08em;font-size:.83rem}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:10px 0}header p:last-child{margin:0;color:#d5e5ef}
+main{padding:24px 16px 56px}.dashboard,.block,.question{border:1px solid var(--line);border-radius:14px;background:white}.dashboard{padding:16px;margin-bottom:20px}
+.toolbar,.bar-title{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.action,.tab{border:1px solid var(--line);background:white;color:var(--navy);font-weight:700;padding:9px 13px;border-radius:8px}.action.primary,.tab[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}.action:hover,.tab:hover{box-shadow:0 0 0 2px #a7ccca}
+progress{accent-color:var(--teal);width:100%;height:12px;margin:8px 0}.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}
+.heading{margin-bottom:18px}.heading h2{margin:0 0 6px;color:var(--navy)}.heading p{margin:0;color:#435a68}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.block{padding:16px;margin:14px 0;background:#e8f3f0}.block h3{margin:0;color:var(--teal)}.block p{line-height:1.65;margin:11px 0 0}
+.question{min-width:0;padding:14px;margin:0}.question + .question{margin-top:9px}.grid .question{margin-top:0}.qtitle{display:flex;align-items:baseline;gap:8px;font-weight:650;line-height:1.5}.num{display:inline-grid;place-items:center;background:var(--navy);color:white;border-radius:20px;min-width:32px;padding:2px 5px;font-size:.83rem;flex:none}
+.opts{display:grid;gap:6px;margin-top:10px}.choice{display:flex;align-items:baseline;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;cursor:pointer}.choice:has(input:checked){border-color:var(--teal);background:#e5f4ee}.choice input{accent-color:var(--teal);flex:none}
+.entry{display:block;width:100%;border:1px solid #829ba8;border-radius:7px;padding:10px;margin-top:9px;color:inherit;background:white}.root,.prefix{display:block;margin:8px 0 0;color:var(--teal);font-weight:700}.feedback{border-radius:7px;padding:8px 10px;margin:9px 0 0;line-height:1.4}.right{background:#dff6e8;color:#16462c}.wrong{background:#fff0df;color:#6d3508}.blank{background:#edf1f4;color:#2e4759}.result{margin:9px 0 0;line-height:1.5}.bottom{margin-top:15px}.bottom .actions{justify-content:flex-end}dialog{width:min(460px,calc(100% - 32px));border:1px solid var(--line);border-radius:14px;padding:20px}dialog::backdrop{background:#122b4077}dialog h2{margin-top:0}u{text-underline-offset:.13em}
+@media(max-width:650px){.grid{grid-template-columns:1fr}header{padding:26px 16px}main{padding-inline:12px}.tab{font-size:.86rem}}
+</style>
+</head>
+<body>
+<header><div class="shell"><p class="brand">FEH · ENGLISH 11 · GLOBAL SUCCESS</p><h1>Ôn tập cuối học kỳ I</h1><p>Units 1–5 · 95 câu · Năm học 2026–2027</p></div></header>
+<main class="shell">
+<section class="dashboard" aria-label="Tiến độ bài làm">
+<div class="toolbar"><strong id="progressLabel"></strong><div class="actions"><button class="action primary" id="all">Chấm toàn bài</button><button class="action" id="reset">Làm lại</button></div></div>
+<progress id="progress" max="95" value="0" aria-labelledby="progressLabel"></progress>
+<div class="result" id="result" role="status"></div>
+</section>
+<nav class="tabs" id="tabs" aria-label="Các phần bài tập"></nav>
+<section id="page" aria-labelledby="sectionTitle"></section>
+<div class="bottom"><div class="actions"><button class="action primary" id="grade">Chấm phần này</button><button class="action" id="next">Phần tiếp theo →</button></div></div>
+<div id="announce" role="status"></div>
+</main>
+<dialog id="resetDialog"><form method="dialog"><h2>Làm lại từ đầu?</h2><p>Thao tác này sẽ xóa toàn bộ câu trả lời của bạn.</p><div class="actions"><button class="action" value="cancel" autofocus>Tiếp tục làm</button><button class="action primary" value="reset">Xóa bài làm</button></div></form></dialog>
+<script>
+const data = {"questions": [{"n": 1, "stem": "The air in the countryside smells ______.", "options": ["freshen", "freshly", "fresh", "freshness"], "key": "C"}, {"n": 2, "stem": "Regular exercise and enough sleep can ______ your immune system.", "options": ["cure", "boost", "treat", "infect"], "key": "B"}, {"n": 3, "stem": "The city is becoming more and more ______; there are too many people and not enough houses.", "options": ["eco-friendly", "sustainable", "overcrowded", "liveable"], "key": "C"}, {"n": 4, "stem": "My grandmother has a very traditional ______ about women's roles in the family.", "options": ["curiosity", "privacy", "obedience", "viewpoint"], "key": "D"}, {"n": 5, "stem": "If you want to lose weight, you should ______ sugar and fried food.", "options": ["take up", "work out", "cut down on", "give in"], "key": "C"}, {"n": 6, "stem": "The number of people dying from heart ______ has dropped thanks to better treatment.", "options": ["germs", "disease", "infections", "bacteria"], "key": "B"}, {"n": 7, "stem": "ASEAN aims to promote peace and ______ in the region.", "options": ["stability", "stable", "stabilise", "stably"], "key": "A"}, {"n": 8, "stem": "Forests help reduce global warming because trees ______ carbon dioxide.", "options": ["emit", "release", "absorb", "melt"], "key": "C"}, {"n": 9, "stem": "The house ______ on the hill last year belongs to my uncle.", "options": ["builds", "built", "was built", "building"], "key": "B"}, {"n": 10, "stem": "Learning about other ASEAN cultures ______ us understand our neighbours better.", "options": ["help", "are helping", "helps", "have helped"], "key": "C"}, {"n": 11, "stem": "In many countries, children ______ go to school until the age of 15. It's compulsory.", "options": ["have to", "should", "mustn't", "ought to"], "key": "A"}, {"n": 12, "stem": "Smart cities use ______ to collect data about traffic and air quality.", "options": ["sensors", "rooftops", "residents", "skyscrapers"], "key": "A"}, {"n": 13, "stem": "This soup ______ delicious. What did you put in it?", "options": ["tastes", "is tasting", "has tasted", "was tasting"], "key": "A"}, {"n": 14, "stem": "______ about the effects of climate change, the students decided to save more energy.", "options": ["To learn", "Learn", "Learning", "Learnt"], "key": "C"}, {"n": 15, "stem": "She has worked as a volunteer ______ 2020.", "options": ["for", "since", "ago", "in"], "key": "B"}, {"n": 16, "stem": "In future cities, most electricity will come from ______ sources like wind and sunlight.", "options": ["harmful", "renewable", "fossil", "polluted"], "key": "B"}, {"n": 17, "stem": "______ in 1967, ASEAN has grown into an important regional organisation.", "options": ["Found", "To found", "Founding", "Founded"], "key": "D"}, {"n": 18, "stem": "Rising temperatures cause ice at the poles to ______, which leads to higher sea levels.", "options": ["trap", "release", "melt", "absorb"], "key": "C"}, {"n": 19, "stem": "You look tired. You ______ go to bed earlier.", "options": ["don't have to", "mustn't", "should", "have to"], "key": "C"}, {"n": 20, "stem": "Burning ______ such as coal and oil releases a lot of carbon dioxide.", "options": ["fossil fuels", "green spaces", "solar panels", "renewable energy"], "key": "A"}, {"n": 21, "stem": "In a(n) ______ family, grandparents, parents and children all live under one roof.", "options": ["extended", "small", "nuclear", "single"], "key": "A"}, {"n": 22, "stem": "The government is investing heavily in ______ such as roads, bridges and power lines.", "options": ["solidarity", "infrastructure", "atmosphere", "inhabitants"], "key": "B"}, {"n": 23, "stem": "I ______ to the dentist for two years.", "options": ["haven't been", "didn't go", "hadn't gone", "don't go"], "key": "A"}, {"n": 24, "stem": "Since joining ASEAN, Viet Nam has made important ______ to the region.", "options": ["contributive", "contributions", "contribute", "contributes"], "key": "B"}, {"n": 25, "stem": "He ______ very rude today. He's usually so polite.", "options": ["is", "has being", "was been", "is being"], "key": "D"}, {"n": 26, "stem": "Teenagers often want more ______, so they don't like their parents reading their messages.", "options": ["privacy", "curiosity", "conflict", "obedience"], "key": "A"}, {"n": 27, "stem": "Many young people ______ their hair in bright colours, which their parents don't like.", "options": ["respect", "obey", "pierce", "dye"], "key": "D"}, {"n": 28, "stem": "My grandparents ______ in this village since they got married.", "options": ["are living", "lived", "live", "have lived"], "key": "D"}, {"n": 29, "stem": "At the moment, we ______ of moving to the city centre, but we haven't decided yet.", "options": ["think", "are thinking", "have thought", "thought"], "key": "B"}, {"n": 30, "stem": "Gen Z are often called digital ______ because they grew up with the Internet.", "options": ["users", "learners", "natives", "citizens"], "key": "C"}, {"n": 31, "stem": "______ fast food regularly can lead to serious health problems.", "options": ["To eating", "Eat", "Ate", "Eating"], "key": "D"}, {"n": 32, "stem": "Would you mind ______ the window? It's cold in here.", "options": ["close", "to close", "closed", "closing"], "key": "D"}, {"n": 33, "stem": "My dad is the main ______ in our family; he earns money to support all of us.", "options": ["resident", "breadwinner", "homemaker", "delegate"], "key": "B"}, {"n": 34, "stem": "Students ______ use their phones during the test. It's strictly forbidden.", "options": ["shouldn't have", "needn't", "mustn't", "don't have to"], "key": "C"}, {"n": 35, "stem": "When I was a child, I ______ swimming lessons every summer.", "options": ["have taken", "take", "have been taking", "took"], "key": "D"}, {"n": 36, "stem": "______ by the documentary, many students decided to cut down on plastic.", "options": ["Inspired", "Inspiring", "Inspire", "To inspire"], "key": "A"}, {"n": 37, "stem": "You ______ wear a helmet when riding a motorbike. It's the law.", "options": ["don't have to", "have to", "ought to", "should"], "key": "B"}, {"n": 38, "stem": "I'm interested in ______ part in the ASEAN youth programme next summer.", "options": ["taking", "take", "to take", "took"], "key": "A"}, {"n": 39, "stem": "The volunteers were thanked for ______ the local community.", "options": ["to help", "helped", "helping", "help"], "key": "C"}, {"n": 40, "stem": "Have you ______ been to Singapore?", "options": ["already", "never", "yet", "ever"], "key": "D"}, {"n": 41, "stem": "41  ______", "options": ["have learnt", "learnt", "are learning", "learn"], "key": "A"}, {"n": 42, "stem": "42  ______", "options": ["longevity", "infection", "expectancy", "strength"], "key": "A"}, {"n": 43, "stem": "43  ______", "options": ["take in", "give up", "cut off", "work out"], "key": "D"}, {"n": 44, "stem": "44  ______", "options": ["take up", "look after", "carry on", "cut down on"], "key": "D"}, {"n": 45, "stem": "45  ______", "options": ["Study", "To studying", "Studying", "Studied"], "key": "C"}, {"n": 46, "stem": "46  ______", "options": ["single", "modern", "extended", "nuclear"], "key": "C"}, {"n": 47, "stem": "47  ______", "options": ["generational", "generation", "generator", "generate"], "key": "A"}, {"n": 48, "stem": "48  ______", "options": ["views", "looks", "sights", "scenes"], "key": "A"}, {"n": 49, "stem": "49  ______", "options": ["tradition", "privacy", "obedience", "curiosity"], "key": "B"}, {"n": 50, "stem": "50  ______", "options": ["don't have to", "mustn't", "needn't", "should"], "key": "D"}, {"n": 51, "stem": "51  ______", "options": ["attend", "apply", "participate", "contribute"], "key": "C"}, {"n": 52, "stem": "52  ______", "options": ["to take", "take", "taken", "taking"], "key": "D"}, {"n": 53, "stem": "53  ______", "options": ["delegates", "charters", "mottos", "summits"], "key": "A"}, {"n": 54, "stem": "54  ______", "options": ["worked", "working", "work", "to working"], "key": "B"}, {"n": 55, "stem": "55  ______", "options": ["understandable", "understand", "understood", "understanding"], "key": "D"}, {"n": 56, "stem": "56  ______", "options": ["is rising", "has risen", "rises", "rose"], "key": "B"}, {"n": 57, "stem": "57  ______", "options": ["atmospheres", "consequences", "resources", "emissions"], "key": "B"}, {"n": 58, "stem": "58  ______", "options": ["pollutants", "glaciers", "deserts", "droughts"], "key": "D"}, {"n": 59, "stem": "59  ______", "options": ["To produce", "Producing", "Produce", "Produced"], "key": "D"}, {"n": 60, "stem": "60  ______", "options": ["emission", "dioxide", "fuel", "footprint"], "key": "D"}, {"n": 61, "stem": "Which of the following could be the best title for the passage?", "options": ["Songdo: The Strengths and Flaws of a Smart City", "How Land From the Sea Is Used for Farming in Korea", "Why South Korea Has Stopped Building New Cities", "The Long History of Rubbish Trucks in Asian Cities"], "key": "A", "note": "Bài đọc nêu cả lợi ích và hạn chế của Songdo."}, {"n": 62, "stem": "According to paragraph 2, what happens to household rubbish in Songdo?", "options": ["It is burnt in the basement of each building.", "It travels through pipes under the ground.", "It is collected by trucks every evening.", "It is returned to residents to be sorted again."], "key": "B", "note": "Đoạn 2: Rác đi qua đường ống ngầm."}, {"n": 63, "stem": "The word \"artificial\" in paragraph 4 is closest in meaning to ______.", "options": ["very modern", "not natural", "poorly built", "too expensive"], "key": "B", "note": "Đoạn 4: artificial có nghĩa là không tự nhiên."}, {"n": 64, "stem": "In which paragraph does the writer mention how the city uses data to control street lighting?", "options": ["Paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4"], "key": "B", "note": "Đoạn 2 mô tả cách dữ liệu điều khiển độ sáng đèn đường."}, {"n": 65, "stem": "Which of the following best paraphrases the underlined sentence in paragraph 4?", "options": ["A city can only grow when its people stop using new technology.", "People, not just technology, give a city its real character.", "Residents should build their own homes using modern technology.", "Technology is the most important thing that shapes any city."], "key": "B", "note": "Đoạn 4 nhấn mạnh vai trò của cư dân trong việc tạo nên bản sắc thành phố."}, {"n": 66, "stem": "Which of the following is TRUE according to paragraph 1?", "options": ["Viet Nam was one of the founding members of ASEAN.", "ASEAN was set up by seven countries in 1995.", "Viet Nam joined ASEAN mainly to host sports events.", "Viet Nam joined about 28 years after ASEAN began."], "key": "D", "note": "Đoạn 1: ASEAN thành lập năm 1967, Việt Nam gia nhập năm 1995."}, {"n": 67, "stem": "According to paragraph 2, what made 2020 a difficult year for Viet Nam as ASEAN chair?", "options": ["a worldwide health crisis", "a shortage of large meeting halls", "a conflict between member states", "a sharp fall in rice exports"], "key": "A", "note": "Đoạn 2: Đại dịch COVID-19 khiến việc họp trực tiếp gặp khó khăn."}, {"n": 68, "stem": "The phrase \"turning point\" in paragraph 1 is closest in meaning to ______.", "options": ["a long period of difficulty", "a place where two roads cross", "a moment of important change", "a decision that came too late"], "key": "C", "note": "Turning point là một bước ngoặt, tức thời điểm có thay đổi quan trọng."}, {"n": 69, "stem": "In which paragraph does the writer mention that travelling between ASEAN countries has become easier?", "options": ["Paragraph 1", "Paragraph 2", "Paragraph 3", "Paragraph 4"], "key": "C", "note": "Đoạn 3 đề cập việc đi lại thuận tiện hơn nhờ miễn thị thực ngắn hạn."}, {"n": 70, "stem": "Which of the following best paraphrases the underlined sentence in paragraph 4?", "options": ["Only governments are responsible for building cooperation in the region.", "Citizens should ask their governments to stop organising cultural events.", "Governments care much less about regional cooperation than citizens do.", "Ordinary people as well as governments can join regional cooperation."], "key": "D", "note": "Đoạn 4: Người dân cũng có thể tham gia hợp tác khu vực."}, {"n": 71, "stem": "According to paragraph 1, permafrost is ______.", "options": ["ground that stays frozen for many years", "a layer of soil that melts every summer", "snow that falls only in northern Canada", "a type of ice that floats on the Arctic sea"], "key": "A", "note": "Đoạn 1 mô tả lớp đất đóng băng lâu năm."}, {"n": 72, "stem": "Why does the writer mention methane in paragraph 2?", "options": ["to explain how plants grow in very cold places", "to show that thawing releases a powerful gas", "to describe the food that tiny organisms need to live", "to prove that carbon dioxide is no longer a problem"], "key": "B", "note": "Đoạn 2: Băng tan giải phóng methane, một khí nhà kính mạnh."}, {"n": 73, "stem": "In which paragraph does the writer mention a health problem linked to thawing ground?", "options": ["Paragraph 1", "Paragraph 2", "Paragraph 4", "Paragraph 3"], "key": "D", "note": "Đoạn 3 kể về đợt bùng phát dịch bệnh ở Siberia."}, {"n": 74, "stem": "Which of the following best paraphrases the underlined sentence in paragraph 3?", "options": ["Greenhouse gases in the air help keep the permafrost frozen.", "Permafrost melts only when there is no greenhouse gas in the air.", "The planet will cool down once all the permafrost has melted.", "Warming and melting permafrost keep making each other worse."], "key": "D", "note": "Đoạn 3 mô tả vòng lặp giữa nóng lên, băng tan và khí nhà kính."}, {"n": 75, "stem": "What can be inferred from paragraph 4?", "options": ["Using animals is more useful than cutting fossil fuel emissions.", "Large animals may help to slow down permafrost thaw.", "Scientists have already stopped all the permafrost from thawing.", "Horses and bison were brought to Siberia to produce meat."], "key": "B", "note": "Đoạn 4: Động vật nén tuyết, giúp khí lạnh làm đất tiếp tục đóng băng."}, {"n": 76, "stem": "Eating a ______ diet with plenty of fruit and vegetables keeps you healthy.", "root": "BALANCE", "key": ["balanced"]}, {"n": 77, "stem": "Washing your hands regularly can stop the spread of ______ diseases.", "root": "INFECT", "key": ["infectious"]}, {"n": 78, "stem": "Young people should always be ______ to their grandparents.", "root": "RESPECT", "key": ["respectful"]}, {"n": 79, "stem": "My grandfather still holds very ______ views about family roles.", "root": "TRADITION", "key": ["traditional"]}, {"n": 80, "stem": "Future cities must focus on ______ development to protect the environment.", "root": "SUSTAIN", "key": ["sustainable"]}, {"n": 81, "stem": "Air ______ from cars and factories is a serious problem in big cities.", "root": "POLLUTE", "key": ["pollution"]}, {"n": 82, "stem": "Viet Nam has actively promoted regional ______ since it joined ASEAN.", "root": "COOPERATE", "key": ["cooperation"]}, {"n": 83, "stem": "Each ASEAN country sent two ______ to the youth summit in Ha Noi.", "root": "REPRESENT", "key": ["representatives"]}, {"n": 84, "stem": "Countries need to cut their carbon ______ to slow down global warming.", "root": "EMIT", "key": ["emissions"]}, {"n": 85, "stem": "______ is one of the main reasons why many wild animals are losing their homes.", "root": "FOREST", "key": ["deforestation"]}, {"n": 86, "stem": "I started learning English six years ago.", "prefix": "I have", "key": ["been learning English for six years", "learnt English for six years", "learned English for six years"]}, {"n": 87, "stem": "The last time I ate fast food was two months ago.", "prefix": "I haven't", "key": ["eaten fast food for two months"]}, {"n": 88, "stem": "This is the first time I have visited Singapore.", "prefix": "I have never", "key": ["visited Singapore before", "visited Singapore"]}, {"n": 89, "stem": "It is necessary for students to wear uniforms at school.", "prefix": "Students", "key": ["must wear uniforms at school", "have to wear uniforms at school", "need to wear uniforms at school"]}, {"n": 90, "stem": "It isn't necessary for you to bring your laptop tomorrow.", "prefix": "You don't", "key": ["have to bring your laptop tomorrow", "need to bring your laptop tomorrow"]}, {"n": 91, "stem": "It's a good idea for you to talk to your parents about the problem.", "prefix": "You", "key": ["should talk to your parents about the problem", "ought to talk to your parents about the problem"]}, {"n": 92, "stem": "It is interesting to learn about the cultures of ASEAN countries.", "prefix": "Learning", "key": ["about the cultures of ASEAN countries is interesting"]}, {"n": 93, "stem": "\"Let's organise a clean-up campaign,\" said Lan.", "prefix": "Lan suggested", "key": ["organising a clean-up campaign", "organizing a clean-up campaign", "that we organise a clean-up campaign", "that we organize a clean-up campaign"]}, {"n": 94, "stem": "Because they were encouraged by their teacher, the students started a recycling project.", "prefix": "Encouraged", "key": ["by their teacher, the students started a recycling project"]}, {"n": 95, "stem": "Because she learnt about the effects of plastic waste, she decided to use less plastic.", "prefix": "Learning", "key": ["about the effects of plastic waste, she decided to use less plastic"]}], "passages": [["Passage 1", ["Scientists (41) ______ a lot about the so-called \"Blue Zones\" since the early 2000s. These are places such as Okinawa in Japan and Sardinia in Italy, where an unusually large number of people live past 100. Researchers believe that the secret of their (42) ______ is not expensive medicine but simple daily habits. People there rarely go to the gym to (43) ______; instead, they walk, garden and do housework every day. Their meals are mostly plant-based, and they (44) ______ meat and sugar. Equally important, they have strong ties with family and friends, which helps them reduce stress and stay mentally healthy. (45) ______ these communities carefully, experts now recommend that we eat more vegetables, move naturally and spend time with the people we love."]], ["Passage 2", ["In many Vietnamese homes, three generations still live together in a(n) (46) ______ family. This brings many benefits, but it can also lead to (47) ______ conflict. Grandparents often hold traditional (48) ______, believing, for example, that children should always obey their elders. Teenagers, on the other hand, are digital natives who want more freedom and (49) ______. Family experts say that both sides (50) ______ try harder to listen to each other. When grandparents are open-minded and young people are respectful, the generation gap can become a bridge rather than a wall."]], ["Passage 3", ["Every year, thousands of young people from ASEAN member states (51) ______ in youth exchange programmes. By (52) ______ part in these programmes, participants can develop leadership skills and make friends across the region. In one well-known programme, young (53) ______ from Southeast Asia and Japan travel together on a ship, visiting different countries and joining cultural activities on board. Many former participants say that (54) ______ with people from different backgrounds has made them more confident and open-minded. Such programmes help to build mutual (55) ______ and solidarity among the nations of the region."]], ["Passage 4", ["Over the past century, the Earth's average temperature (56) ______ by more than 1°C. This may not sound like much, but it has serious (57) ______. Glaciers and polar ice are melting quickly, causing sea levels to rise. Extreme weather events such as heatwaves, floods and (58) ______ are becoming more frequent. (59) ______ mainly by the burning of fossil fuels, greenhouse gases trap heat in the atmosphere and make the problem even worse. To protect our planet, each of us can reduce our carbon (60) ______ by using public transport, saving electricity and planting trees."]], ["Unit 3 – Cities of the future", ["Imagine a city where you never see a rubbish truck, where streetlights know when to dim, and where you can walk from your flat to school through a park. This is the idea behind Songdo, a new city near Incheon in South Korea. Built from scratch on land reclaimed from the sea, Songdo is often described as one of the world's first smart cities.", "Technology is everywhere in Songdo. Thousands of sensors measure traffic, temperature and energy use, then send the information to a central control room. Using this data, the city can change traffic lights to reduce congestion and lower the brightness of streetlights when the streets are empty. Even rubbish is handled in a smart way: it is sucked through underground pipes from people's kitchens to a processing centre, where it is sorted, recycled or turned into energy.", "Songdo was also designed to be green. Planners set aside a large share of the land for parks, and a canal runs through its central park. Many buildings are energy-efficient, and wide cycle lanes connect homes, schools and offices, so residents do not always need a car.", "However, the city has had its critics. In its early years, many flats and offices stood empty, and some visitors said the place felt artificial and lacked character. A city, they argued, is shaped by the people who live in it, not only by the technology it is built with. Since then, Songdo's population has grown, but its story reminds planners that future cities must meet human needs, not just technical goals."]], ["Unit 4 – ASEAN and Viet Nam", ["On 28 July 1995, Viet Nam officially became the seventh member of ASEAN. The association had been set up in 1967 by five countries, and for many years it was not easy to imagine Viet Nam sitting at the same table as them. Joining the group was therefore a turning point for the country: it opened the door to trade, investment and closer relations with its neighbours.", "Since then, Viet Nam has played an increasingly active role. It hosted an ASEAN Summit in Ha Noi in 1998 and chaired the association in 2010 and again in 2020. The year 2020 was especially difficult because the COVID-19 pandemic made face-to-face meetings almost impossible. Many meetings had to be held online, yet Viet Nam managed to keep the member states working together on a shared response to the crisis.", "Economic ties have grown as well. Trade between Viet Nam and other ASEAN countries has increased many times over, and Vietnamese rice, coffee and electronic goods can now be found across the region. Travelling has also become simpler, as Vietnamese citizens can visit most other member states for short stays without a visa.", "Cooperation is not limited to politics and business. Every year, Vietnamese students join exchange programmes, cultural festivals and sports events such as the SEA Games, which Viet Nam hosted in 2003 and 2022. These activities show that regional cooperation is not only a matter for governments but also something ordinary citizens can take part in."]], ["Unit 5 – Global warming", ["In the far north of our planet, in places such as Siberia, Alaska and northern Canada, lies a thick layer of frozen ground called permafrost. Some of it has stayed frozen for thousands of years. Locked inside it are the remains of plants and animals that died long ago.", "Scientists estimate that permafrost holds about twice as much carbon as there is in the atmosphere today. As long as the ground stays frozen, this carbon is safely stored. However, as global temperatures rise, permafrost is starting to thaw. Tiny organisms then break down the ancient plant material and release carbon dioxide and methane, a greenhouse gas that traps far more heat than carbon dioxide over a short period.", "This creates a dangerous cycle. The more the planet warms, the more permafrost melts, and the more greenhouse gases are added to the air. Thawing also makes the ground sink, damaging roads, pipes and buildings in northern towns. In 2016, an outbreak of a serious disease in Siberia was linked to the body of a reindeer that had been frozen for decades and thawed during an unusually hot summer.", "Some researchers are testing unusual solutions. In one project in Siberia, scientists have brought large animals such as horses and bison back to the land. By pressing down the snow, these animals allow the cold winter air to reach the soil and keep it frozen. Most experts agree, however, that cutting emissions from fossil fuels remains the most effective way to protect the permafrost."]]]};
+const sections = [
+  ['Từ vựng & ngữ pháp','Choose the correct answer A, B, C or D to complete each sentence.',1,40],
+  ['Điền từ vào đoạn văn','Read the passages and choose the correct answer A, B, C or D that best fits each numbered blank.',41,60],
+  ['Đọc hiểu','Read the passages and choose the correct answer A, B, C or D to each question.',61,75],
+  ['Dạng đúng của từ','Write the correct form of the word in capitals to complete each sentence.',76,85],
+  ['Viết lại câu','Rewrite each sentence so that it means the same, beginning with the given words.',86,95]
+];
+const letters = 'ABCD';
+const storageKey = 'feh-11-term1-review-v1';
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch {}
+let active = 0;
+let graded = new Set();
+let scored = false;
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+function normalize(value) {
+  return value.trim().toLowerCase().replace(/[‘’]/g,"'").replace(/[‐‑–]/g,'-')
+    .replace(/[.!?]+$/,'').replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').trim();
+}
+function status(q) {
+  const value = normalize(answers[q.n] || '');
+  if (!value) return 'blank';
+  if (q.options) return value === q.key.toLowerCase() ? 'right' : 'wrong';
+  const valid = q.key.map(normalize);
+  const prefix = q.prefix && normalize(q.prefix) + ' ';
+  return valid.includes(value) || (prefix && value.startsWith(prefix) && valid.includes(value.slice(prefix.length))) ? 'right' : 'wrong';
+}
+function updateDashboard() {
+  const done = data.questions.filter(q => status(q) !== 'blank').length;
+  $('progressLabel').textContent = `Đã làm ${done}/95 câu`;
+  $('progress').value = done;
+  $('result').textContent = scored
+    ? `Điểm toàn bài: ${data.questions.filter(q => status(q) === 'right').length}/95 · Bỏ trống: ${95-done}`
+    : '';
+}
+function feedback(q, node) {
+  node.hidden = !graded.has(q.n);
+  if (node.hidden) return;
+  const state = status(q);
+  node.className = 'feedback '+state;
+  const label = {right:'Chính xác.',wrong:'Cần xem lại.',blank:'Chưa trả lời.'}[state];
+  const model = q.options ? q.key+'. '+q.options[letters.indexOf(q.key)]
+    : q.prefix ? q.prefix+' '+q.key[0]+'.' : q.key[0];
+  if (state === 'blank') {
+    node.textContent = label;
+  } else if (q.prefix && state === 'wrong') {
+    node.textContent = 'Đối chiếu với câu mẫu: '+model;
+  } else {
+    node.textContent = label+' '+(state === 'wrong' ? 'Đáp án: '+model : '')+(q.note ? ' '+q.note : '');
+  }
+}
+function question(q) {
+  const box = el('article',null,'question');
+  const label = el('div',null,'qtitle');
+  label.id = 'q'+q.n;
+  label.append(el('span',q.n,'num'),el('span',q.n>=41 && q.n<=60 ? 'Chọn từ cho chỗ trống' : q.stem));
+  box.append(label);
+  const response = el('p',null,'feedback');
+  function save(value) {
+    answers[q.n] = value;
+    try { localStorage.setItem(storageKey,JSON.stringify(answers)); } catch {}
+    graded.delete(q.n);
+    scored = false;
+    feedback(q,response);
+    $('announce').textContent = '';
+    updateDashboard();
+  }
+  if (q.options) {
+    const options = el('div',null,'opts');
+    options.setAttribute('role','radiogroup');
+    options.setAttribute('aria-labelledby',label.id);
+    q.options.forEach((text,i) => {
+      const choice = el('label',null,'choice');
+      const input = el('input');
+      input.type = 'radio';
+      input.name = label.id;
+      input.value = letters[i];
+      input.checked = answers[q.n] === input.value;
+      input.addEventListener('change',()=>save(input.value));
+      choice.append(input,el('span',letters[i]+'. '+text));
+      options.append(choice);
+    });
+    box.append(options);
+  } else {
+    if (q.root || q.prefix) box.append(el('span',q.root || ('→ '+q.prefix),q.root ? 'root' : 'prefix'));
+    const input = el(q.prefix ? 'textarea' : 'input',null,'entry');
+    input.setAttribute('aria-labelledby',label.id);
+    input.setAttribute('lang','en');
+    input.spellcheck = false;
+    input.value = answers[q.n] || '';
+    input.placeholder = q.prefix ? 'Viết phần còn lại của câu' : 'Nhập dạng đúng của từ';
+    if (q.prefix) input.rows = 2;
+    input.addEventListener('input',()=>save(input.value));
+    box.append(input);
+  }
+  feedback(q,response);
+  box.append(response);
+  return box;
+}
+const underlines = [
+  'A city, they argued, is shaped by the people who live in it, not only by the technology it is built with.',
+  'These activities show that regional cooperation is not only a matter for governments but also something ordinary citizens can take part in.',
+  'The more the planet warms, the more permafrost melts, and the more greenhouse gases are added to the air.'
+];
+function passage(index) {
+  const [title,paragraphs] = data.passages[index];
+  const box = el('article',null,'block');
+  box.append(el('h3',index>=4 ? `Reading ${index-3} · ${title}` : title));
+  box.lang = 'en';
+  for (const text of paragraphs) {
+    const p = el('p');
+    const underline = underlines[index-4];
+    if (underline && text.includes(underline)) {
+      const [before,after] = text.split(underline);
+      p.append(before,el('u',underline),after);
+    } else p.textContent = text;
+    box.append(p);
+  }
+  return box;
+}
+function render(moveFocus=false) {
+  const [title,instruction,first,last] = sections[active];
+  Array.from($('tabs').children).forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===active)));
+  const heading = el('div',null,'heading');
+  const h2 = el('h2',`${active+1}. ${title} · Câu ${first}–${last}`);
+  h2.id = 'sectionTitle';
+  h2.tabIndex = -1;
+  const rule = el('p',instruction);
+  rule.lang = 'en';
+  heading.append(h2,rule);
+  if (active === 4) heading.append(el('p','Có thể nhập phần còn lại hoặc cả câu. Đối chiếu câu mẫu nếu cách diễn đạt của em khác đáp án đã cài.'));
+  $('page').replaceChildren(heading);
+  const grid = el('div',null,active === 0 ? 'grid' : '');
+  for (let n=first;n<=last;n++) {
+    if ((active===1 || active===2) && (n-first)%5===0) grid.append(passage((n-41)/5));
+    grid.append(question(data.questions[n-1]));
+  }
+  $('page').append(grid);
+  $('next').hidden = active === sections.length-1;
+  if (moveFocus) h2.focus();
+}
+sections.forEach(([title],i)=>{
+  const tab = el('button',`${i+1}. ${title}`,'tab');
+  tab.onclick = () => { active=i; $('announce').textContent=''; render(true); };
+  $('tabs').append(tab);
+});
+function grade(all) {
+  const [, , first,last] = sections[active];
+  const subset = all ? data.questions : data.questions.slice(first-1,last);
+  subset.forEach(q=>graded.add(q.n));
+  if (all) scored = true;
+  updateDashboard();
+  render();
+  const right = subset.filter(q=>status(q)==='right').length;
+  const empty = subset.filter(q=>status(q)==='blank').length;
+  $('announce').textContent = `${all?'Toàn bài':'Phần '+(active+1)}: ${right}/${subset.length} đúng · ${empty} câu bỏ trống.`;
+  if (all) $('result').scrollIntoView({block:'center'});
+}
+$('all').onclick = ()=>grade(true);
+$('grade').onclick = ()=>grade(false);
+$('next').onclick = ()=>{active++; $('announce').textContent=''; render(true);};
+$('reset').onclick = ()=>{ $('resetDialog').returnValue = ''; $('resetDialog').showModal(); };
+$('resetDialog').addEventListener('close',()=>{
+  if ($('resetDialog').returnValue !== 'reset') return;
+  answers = {};
+  graded.clear();
+  scored = false;
+  active = 0;
+  try { localStorage.removeItem(storageKey); } catch {}
+  updateDashboard();
+  $('announce').textContent = 'Đã xóa bài làm.';
+  render(true);
+});
+updateDashboard();
+render();
+</script>
+</body>
+</html>
